@@ -1,0 +1,79 @@
+
+function handleCheckout(e){
+ e.preventDefault();
+
+ if(cart.length===0)return;
+
+ const orderId="SK"+Date.now().toString().slice(-8);
+ const total=cartTotal();
+ const name=document.getElementById("deliveryName").value;
+ const method=document.getElementById("paymentMethod").value;
+
+ const order={
+  orderId,
+  name,
+  total,
+  method,
+  date:new Date().toLocaleString("en-IN")
+ };
+
+ let orders=JSON.parse(localStorage.getItem("shopkartOrders")||"[]");
+ orders.push(order);
+ localStorage.setItem("shopkartOrders",JSON.stringify(orders));
+
+ cart=[];
+ saveCart();
+
+ document.getElementById("checkoutContent").innerHTML=`
+ <div class="order-success">
+  <div class="check">✅</div>
+  <h2>Order Placed!</h2>
+  <p>Thank you, ${name}!</p>
+  <p style="margin:12px">Order ID: <b>${orderId}</b></p>
+  <p>Total: <b>${money(total)}</b></p>
+  <p class="notice">This is a demo. No real payment or delivery is processed.</p>
+  <button class="primary" onclick="finishOrder()">CONTINUE SHOPPING</button>
+ </div>`;
+}
+
+function bindCheckout(){
+ document.getElementById("checkoutForm")
+ .addEventListener("submit",handleCheckout);
+}
+
+function finishOrder(){
+ closeModal("checkoutModal");
+
+ document.getElementById("checkoutContent").innerHTML=`
+ <form id="checkoutForm">
+  <div class="field">
+   <label>Full Name</label>
+   <input id="deliveryName" required>
+  </div>
+  <div class="field">
+   <label>Mobile Number</label>
+   <input id="deliveryPhone" required type="tel"
+   pattern="[0-9]{10}" maxlength="10">
+  </div>
+  <div class="field">
+   <label>Delivery Address</label>
+   <textarea id="deliveryAddress" required rows="3"></textarea>
+  </div>
+  <div class="field">
+   <label>Payment Method</label>
+   <select id="paymentMethod">
+    <option>Cash on Delivery</option>
+    <option>Demo Online Payment</option>
+   </select>
+  </div>
+  <div class="total">
+   <span>Order Total</span>
+   <span id="checkoutTotal">₹0</span>
+  </div>
+  <button type="submit" class="primary">CONFIRM ORDER</button>
+ </form>`;
+
+ bindCheckout();
+}
+
+bindCheckout();
